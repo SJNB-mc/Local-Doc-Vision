@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阅页 · 本地文档助手</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#163632;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1250px;padding:0 34px 24px;margin:auto}header,.row,.group,nav,.logo{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}header{height:78px;border-bottom:1px solid #dae3df}
+.logo{font-weight:700;font-size:23px;letter-spacing:1px}.logo svg{width:36px;height:36px;padding:6px;background:#106958;color:white;border-radius:11px}
+.logo small{font-size:14px;font-weight:400;letter-spacing:0;border-left:1px solid #ccd7d3;padding-left:13px}
+small,footer,.hint{color:#5c716d;font-size:13px}.local{color:#126451;font-size:13px}.local:before{content:"";display:inline-block;width:8px;height:8px;background:#29977c;border-radius:100%;margin-right:8px}
+button,textarea,input{font:inherit;color:inherit}button{background:white;border:1px solid #d3dfdb;border-radius:9px;font-size:14px;cursor:pointer;padding:8px 15px;white-space:nowrap;font-weight:500}
+button:hover{background:#edf8f4;color:#0b6254;border-color:#68a399}button:disabled{opacity:.55;cursor:default}
+.primary{background:#116958;color:white;border-color:#116958}.primary:hover{background:#075549;color:white}.link{border:0;background:transparent;padding:5px;color:#116958}
+section{display:grid;grid-template-columns:1fr 1.04fr;gap:20px}article{background:white;border:1px solid #dce4e0;border-radius:17px;min-width:0;box-shadow:0 4px 12px #1b594006;padding:20px}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.5px}h2{font-size:17px}.tools{margin:23px 0 18px}.group{flex-wrap:wrap}
+#paper{height:clamp(360px,55vh,660px);background:#e8eeec;border-radius:11px;margin:14px 0;display:flex;justify-content:center;align-items:center;padding:15px;overflow:auto}
+#paper.over{outline:2px dashed #106958}img{max-height:100%;max-width:100%;display:block;box-shadow:0 3px 10px #07352919}#native{white-space:pre-wrap;overflow-wrap:anywhere;align-self:stretch;width:100%;background:white;padding:20px;overflow:auto}
+#name{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+#pager{gap:8px;font-size:13px}#pager button{padding:2px 10px;font-size:17px}.right{display:flex;flex-direction:column}
+textarea{display:block;width:100%;border:1px solid #dbe3e0;padding:13px;border-radius:10px;outline-color:#378f78;resize:vertical}
+#result{height:clamp(170px,24vh,340px);line-height:1.8;margin:12px 0 6px}
+nav{border-top:1px solid #e4ebe8;margin:17px 0 12px;padding-top:17px;gap:6px}
+nav button{border:0;background:#f2f5f4;font-weight:600;padding:8px 13px}
+nav [aria-pressed=true]{background:#dcf1e9;color:#0e6251}
+#question{font-size:14px;min-height:69px;resize:vertical}
+#ask{padding:10px 20px}#response{border-radius:10px;margin-top:14px;background:#f4f8f6;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-height:85px;max-height:280px;overflow:auto}
+#response:empty:after{content:"模型回答会显示在这里。";color:#697b77;font-size:14px}
+#status{font-size:13px;color:#156550;overflow-wrap:anywhere}#status.err{color:#a3331d}
+#notice{font-size:13px;color:#785128;background:#fff4de;border-radius:7px;margin:10px 0 0;padding:8px;overflow-wrap:anywhere}
+footer{margin-top:14px}.narrow{margin-top:10px;gap:8px}[hidden]{display:none!important}
+@media(max-width:920px){main{padding:0 15px 25px}section{grid-template-columns:1fr}#paper{height:390px}.tools{flex-wrap:wrap;gap:10px}.group{gap:6px}.logo small{display:none}article{padding:15px}button{padding:8px 10px}nav{flex-wrap:wrap}header{height:64px}h1{font-size:23px}#pager{gap:4px}.local{font-size:12px}#name{max-width:53%}}
+</style></head><body>
+<main>
+<header><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M4 3h11l5 5v13H4zM14 3v6h6M8 12h8m-8 4h5"/></svg>阅页<small>本地文档助手</small></div><span class="local">仅本机访问 · CPU</span></header>
+<div class="row tools"><h1>文档识别与问答</h1>
+<div class="group"><small>试用示例</small><button id="doc">通知 PDF</button><button id="scan">扫描图</button><button id="pic">人物照片</button><button class="primary" id="upload">＋ 上传文件</button></div></div>
+<input id="file" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt" hidden>
+<section>
+<article>
+<div class="row"><strong id="name">原件预览</strong><div class="group" id="pager" hidden><button id="prev" aria-label="上一页">‹</button><span id="count"></span><button id="next" aria-label="下一页">›</button></div></div>
+<div id="paper"><img id="img" alt="当前页预览" hidden><div id="native" hidden></div><small id="blank">点击上传或将文件拖到这里</small></div>
+<div class="row"><small>PDF、DOCX、TXT、JPG、PNG、WEBP</small><button id="force" class="link">重新 OCR</button></div>
+<div id="notice" hidden></div>
+</article>
+<article class="right">
+<div class="row"><h2>识别文字</h2><div class="group"><button id="copy" class="link">复制</button><button id="save" class="link">导出 TXT</button></div></div>
+<textarea id="result" aria-label="可校对的识别结果" placeholder="可在这里校对识别结果，或粘贴一段文字。" spellcheck="false"></textarea>
+<div class="row"><small id="method"></small><small id="len">0 字</small></div>
+<nav><button id="text" aria-pressed="true">文字理解</button><button id="vision" aria-pressed="false">图像理解</button><small id="model">Qwen2.5 · 0.5B</small></nav>
+<textarea id="question" aria-label="输入问题" rows="2" maxlength="300"></textarea>
+<div class="row narrow"><small id="context"></small><button class="primary" id="ask">开始提问</button></div>
+<div id="response" aria-live="polite"></div>
+</article>
+</section>
+<footer class="row"><span id="status" role="status"></span><span>本地处理 · 请对照原件核实模型回答</span></footer>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+let source, data={}, page=1, mode='text',busy=false,edited=false;
+let prompts={text:'请从通知中提取活动时间、地点和要求。',vision:'图中有哪些人物或物品？请描述颜色和位置。'};
+function status(t,err=false){$('status').textContent=t;$('status').className=err?'err':'';if(err)$('response').textContent=t}
+function controls(v){
+ busy=v;document.querySelectorAll('button,input').forEach(el=>el.disabled=v);
+ $('result').readOnly=$('question').readOnly=v;
+ $('prev').disabled=v||page<=1;$('next').disabled=v||page>=data.pages;
+ $('force').disabled=v||!data.image;$('vision').disabled=v||!data.image;
+ $('ask').textContent=v?'处理中…':'开始提问';
+}
+function context(){
+ const t=$('result'),s=t.selectionEnd-t.selectionStart;
+ $('len').textContent=t.value.length+' 字';
+ $('context').textContent=mode==='vision'?'仅提交当前页图像和问题':s?'将提交选中的 '+s+' 字':t.value.length>1500?'请先选中最多 1500 字':'可校对文字，或选中一段提问';
+}
+function switchMode(k){
+ prompts[mode]=$('question').value||prompts[mode];mode=k;
+ for(const id of ['text','vision'])$(id).setAttribute('aria-pressed',String(id===k));
+ $('question').value=prompts[k];$('response').textContent='';
+ $('model').textContent=k==='text'?'Qwen2.5 · 0.5B':'LLaVA · 7B';context();
+}
+async function post(path,body){
+ const res=await fetch(path,{method:'POST',body});
+ if(!res.ok)throw Error('请求失败 '+res.status+'，请检查文件大小或本地服务。');
+ const r=await res.json();if(r.error)throw Error(r.error);return r;
+}
+async function load(f,n=1,force=false,photo=false){
+ if(busy||!f)return;
+ if(f.size>20971520||!f.size)return status('文件必须非空且不超过 20 MB。',true);
+ if(edited&&!confirm('当前校对内容尚未导出。继续会替换文字，是否继续？'))return;
+ const kind=f.name.split('.').pop().toLowerCase();
+ controls(true);$('response').textContent='正在本机读取文档，首次 OCR 需要加载模型…';status('正在识别…');
+ try{
+ const item=await post('/read?kind='+encodeURIComponent(kind)+'&page='+n+'&force='+(force?1:0),f);
+ source=f;data=item;page=n;edited=false;$('name').textContent=f.name;
+ $('pager').hidden=item.pages<=1;$('count').textContent=n+' / '+item.pages;
+ $('img').hidden=!item.image;$('native').hidden=!!item.image;$('blank').hidden=true;
+ if(item.image)$('img').src='data:image/jpeg;base64,'+item.image;
+ $('native').textContent=item.image?'':item.text;
+ $('result').value=item.text;$('result').setSelectionRange(0,0);
+ $('method').textContent=item.method+' · '+item.seconds+' 秒';
+ $('notice').textContent=item.note;$('notice').hidden=!item.note;
+ switchMode(photo||(!item.text&&item.image)?'vision':'text');
+ status('读取完成 · '+f.name);
+ }catch(e){status(e.message+(source?' 仍保留上一份内容。':''),true)}finally{controls(false)}
+}
+async function sample(name,photo=false){
+ try{const r=await fetch('/'+name);if(!r.ok)throw Error('示例文件缺失，请检查 samples 文件夹。');
+ await load(new File([await r.blob()],name),1,false,photo)}catch(e){status(e.message,true)}
+}
+$('doc').onclick=()=>sample('notice.pdf');$('scan').onclick=()=>sample('scan.png');$('pic').onclick=()=>sample('astronaut.png',true);
+$('force').onclick=()=>load(source,page,true);
+$('prev').onclick=()=>load(source,page-1);$('next').onclick=()=>load(source,page+1);
+$('upload').onclick=()=>$('file').click();$('file').onchange=()=>{load($('file').files[0]);$('file').value=''};
+const paper=$('paper');paper.ondragover=e=>{e.preventDefault();paper.classList.add('over')};
+paper.ondragleave=()=>paper.classList.remove('over');
+paper.ondrop=e=>{e.preventDefault();paper.classList.remove('over');load(e.dataTransfer.files[0])};
+$('text').onclick=()=>switchMode('text');$('vision').onclick=()=>switchMode('vision');
+$('result').oninput=()=>{edited=true;context();$('response').textContent=''};
+$('result').onselect=context;$('result').onkeyup=context;$('result').onclick=context;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('result').value);status('文字已复制')}catch{$('result').select();status('按 Ctrl+C 复制选中文字')}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',$('result').value],{type:'text/plain;charset=utf-8'}));a.download=(source?.name||'识别结果')+'-第'+page+'页.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);edited=false};
+$('ask').onclick=async()=>{
+ const t=$('result'),question=$('question').value.trim(),chosen=t.value.slice(t.selectionStart,t.selectionEnd).trim()||t.value.trim();
+ if(!question)return status('请输入问题。',true);
+ if(mode==='text'&&(!chosen||chosen.length>1500))return status('请粘贴或选中 1 至 1500 字再提问。',true);
+ const body=mode==='text'?{mode,question,text:chosen}:{mode,question,image:data.image};
+ controls(true);$('response').textContent='正在调用本机模型，CPU 推理可能需要一些时间…';status('正在处理问题…');
+ try{
+ let r=await post('/ask',JSON.stringify(body));
+ if(r.missing){
+ if(!confirm('本机未找到 '+r.missing+'，是否联网下载（'+r.size+'）？')){$('response').textContent='已取消模型下载，可继续使用文字识别。';status('已取消');return}
+ $('response').textContent='正在下载 '+r.missing+'（'+r.size+'）。请保持窗口打开，完成后会自动回答。';
+ r=await post('/ask',JSON.stringify({...body,download:true}));
+ }
+ if(!r.answer)throw Error('模型尚未就绪，请稍后重试。');
+ $('response').textContent=r.answer+(r.limit?'\n已达到回答长度上限。':'');
+ status(r.model+' · CPU · 端口 '+r.port+' · '+r.seconds+' 秒');
+ }catch(e){status(e.message,true)}finally{controls(false)}
+};
+switchMode('text');sample('notice.pdf');
+</script></body></html>
