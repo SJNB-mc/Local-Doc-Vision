@@ -2,6 +2,24 @@
 
 在同一网页上识别文档、校对文字，再分别用小型语言模型读文字和多模态模型看图。使用公开的预训练模型，推理在本机 CPU 上完成。网页只监听 `127.0.0.1:8505`，无需云端 API 密钥。
 
+## 用 Codex 运行
+
+下载并解压项目，在 Codex 本地模式中打开包含 `run.py` 的文件夹，或在 Codex 云端选择本项目的 GitHub 仓库。可直接输入以下任务。
+
+> 阅读 AGENTS.md，运行项目的 demo，核对 PDF 文字页、扫描页和 PNG 的识别结果，给我生成的 HTML 报告。如果在本机运行，再启动交互网页并验证能访问。
+
+| 场景 | 在项目根目录运行 | 结果 |
+| --- | --- | --- |
+| 无界面演示 | `python run.py demo` | 提取 PDF 文字，运行真实 OCR，核对样例时间和地点 |
+| 本机交互网页 | `python run.py serve` | 运行服务并尝试打开本机浏览器，按 Ctrl+C 退出 |
+| 本机验证全部功能 | `python run.py demo --models` | 在文档测试之后调用已有千问与 LLaVA，打印回答 |
+| 云端依赖准备 | `python3 run.py setup` | 在云端环境设置的 Setup script 中填写此命令 |
+
+- 建议使用 Python 3.12。Windows 可将命令中的 `python` 替换为 `py -3.12`，Linux 或 macOS 可用 `python3`。
+- 演示命令不要求图形界面。运行结束后可打开 `output/report.html`，报告内嵌样例图片，可以离线查看。结构化输出为 `output/results.json`。每次演示都会更新这两个文件。
+- 若使用 Codex 云端环境，设置阶段需要可以安装 requirements.txt 中的依赖。云端容器有自己的本机地址，无法直接使用学生电脑上的 Ollama 和模型。老师若要现场操作网页、询问文档和图片，请在装有 Ollama 的电脑上运行本项目。无需 OpenAI API 密钥。
+- 报告中的通过项仅代表指定字段核对通过。默认演示不会下载或运行 Ollama 模型。加上 `--models` 后会尝试两次实际推理，模型缺失时会明确报告。
+
 ## 在 Windows 上启动
 
 1. 安装 64 位 [Python](https://www.python.org/downloads/windows/) 和 [Ollama](https://ollama.com/download/windows)。建议 Python 3.12。若已经装好，直接继续。
